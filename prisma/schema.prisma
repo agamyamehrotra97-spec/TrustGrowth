@@ -27,6 +27,7 @@ model User {
   updatedAt           DateTime       @updatedAt
   projects            Project[]
   subscription        Subscription?
+  invoices            Invoice[]
 
   @@index([email])
   @@index([emailDomain])
@@ -57,6 +58,7 @@ model Project {
   report              Report?
   edits               NarrativeEdit[]
   visits              ReturnVisit[]
+  documents           Document[]
 
   @@index([userId])
 }
@@ -113,6 +115,18 @@ model Report {
   generatedAt  DateTime @default(now())
 }
 
+model Document {
+  id           String      @id @default(cuid())
+  projectId    String
+  project      Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  category     DocCategory
+  originalName String
+  sizeBytes    Int
+  uploadedAt   DateTime    @default(now())
+
+  @@index([projectId])
+}
+
 model Subscription {
   id           String     @id @default(cuid())
   userId       String     @unique
@@ -124,6 +138,36 @@ model Subscription {
   cancelAtPeriodEnd Boolean @default(false)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+}
+
+model Invoice {
+  id                String        @id @default(cuid())
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoiceNo         String        @unique
+  basePaise         Int           // pre-GST amount in paise
+  gstPaise          Int           // 18% IGST in paise
+  totalPaise        Int           // base + GST
+  razorpayOrderId   String        @unique
+  razorpayPaymentId String?
+  status            InvoiceStatus @default(PENDING)
+  createdAt         DateTime      @default(now())
+  paidAt            DateTime?
+
+  @@index([userId])
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+enum DocCategory {
+  MARKET_RESEARCH
+  CAPEX
+  SCHEDULE
+  ORG_CHART
 }
 
 enum SubStatus {

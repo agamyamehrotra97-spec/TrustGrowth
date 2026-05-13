@@ -5,6 +5,7 @@ import { AppShell } from "@/components/app-shell";
 import { Eyebrow } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { NewProjectForm } from "./new-project-form";
+import { SubscribeButton } from "@/components/subscribe-button";
 
 export const dynamic = "force-dynamic";
 
@@ -136,16 +137,12 @@ function SubscribeGate() {
       </h2>
       <p className="text-[15px] text-ink-2 max-w-[580px] mx-auto mb-6">
         Standard subscription —{" "}
-        <strong className="font-semibold">$200/month (₹16,600 + GST)</strong> ·
-        2 reports/month included · unlimited maturation and document upload ·
-        UPI, cards, NetBanking · GST invoice.
+        <strong className="font-semibold">₹16,600/month + 18% GST (₹19,588 total)</strong> ·
+        unlimited projects · document upload · PDF download · GST invoice ·
+        UPI, cards, NetBanking.
       </p>
-      <div className="flex gap-3 justify-center">
-        <Button asChild>
-          <a href="mailto:hk2223@cornell.edu?subject=TrustGrowth%20Standard%20Subscription">
-            Subscribe — ₹16,600/mo →
-          </a>
-        </Button>
+      <div className="flex gap-3 justify-center flex-wrap">
+        <SubscribeButton />
         <Button variant="ghost" asChild>
           <a href="mailto:hk2223@cornell.edu?subject=TrustGrowth%20Enquiry">
             Talk to Harshit Kapoor

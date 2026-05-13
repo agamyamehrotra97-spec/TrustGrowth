@@ -2,7 +2,7 @@
 
 Last updated: 2026-05-13
 
-A plain-English checklist of what's built, what's mocked, and what's still missing — measured against the [Product Brief](../Downloads/TrustGrowth_Product_Brief_1%20(1).docx).
+A plain-English checklist of what's built, what's mocked, and what's still missing — measured against the Product Brief.
 
 ---
 
@@ -27,14 +27,14 @@ A plain-English checklist of what's built, what's mocked, and what's still missi
   - Maturity-mismatch warning (when applicable).
   - PDRI score with plain-English thresholds (< 600 detail engineering, < 300 ordering, < 200 construction) per §20.
   - 4 pathway sub-scores with Project highlighted as "main gap".
-  - AACE Class 5 deliverables panel (provided / inferred / missing).
+  - AACE Class 5 deliverables panel (provided / inferred / missing) — dynamically updated by document uploads.
   - Pluto-style CAPEX table with discipline breakdown.
   - Low / Point / High estimate with user-stated variance.
   - 3 named comparable projects.
   - Variance flags vs norms (Engineering / Procurement / Construction / Contingency).
   - L1 schedule chart with critical-path note.
-  - Three consulting CTAs (mailto).
-  - Subscription gate at the bottom.
+  - Three consulting CTAs — primary CTA links to pre-call brief.
+  - Subscription gate with live Razorpay checkout.
 - Watermark banner persistent on every page.
 
 ### Multi-product cases (no AI needed)
@@ -75,6 +75,35 @@ A plain-English checklist of what's built, what's mocked, and what's still missi
   - All probe answers the user gave.
   - **Edit history with original AI draft vs user edit side-by-side** — the calibration gold per §22.4.
 
+### Document upload (§23)
+- 4 upload zones in the report page: Market Research, CAPEX Study, Project Schedule, Org Chart.
+- File metadata (name, size, category) saved to `Document` table. Binary not stored (prototype behaviour).
+- AACE panel updates live on page refresh — `applyDocumentUploads()` in `lib/aace-rules.ts` upgrades statuses (missing → inferred → provided) based on uploaded categories.
+- API: `GET / POST / DELETE /api/projects/[id]/documents`.
+
+### Pre-call brief (§26.4)
+- `/project/[id]/brief` — server-rendered page Harshit sees before any client call.
+- 7 data sections: contact profile, project summary, PDRI snapshot, Entry Score with factor interpretations, Lead Heat, all probe answers, document maturity.
+- 6 derived talking points selected by logic (governance gap, transition intensity, technology licensor status, schedule ambition, document gaps, edit engagement).
+- Recommended service paragraph tailored to the factor profile.
+- Copy-to-clipboard + pre-filled mailto. Template in `lib/brief-template.ts`.
+- Primary consulting CTA in the report now links here instead of bare mailto.
+
+### PDF download with watermark (§19)
+- `GET /api/projects/[id]/report-pdf` — Node.js route, streams a real PDF using `@react-pdf/renderer`.
+- 4 pages: cover (dark ink, CAPEX headline, FEL stage), PDRI + AACE panel, CAPEX discipline table + variance flags + comparables, schedule + all narrative summaries.
+- Footer on every page: `GENERATED USING TRUSTGROWTH AI PROJECT NAVIGATOR — DATA MAY NOT BE CORRECT · PROTOTYPE · NOT FOR DISTRIBUTION`.
+- "↓ Download PDF" button in the report header. `lib/pdf/report-document.tsx`.
+
+### Razorpay subscription + GST invoice (§28)
+- Full payment flow: create-order → Razorpay checkout (UPI / card / NetBanking) → HMAC signature verify → subscription activated → GST invoice PDF.
+- Pricing: ₹16,600 base + 18% IGST = **₹19,588/month total**.
+- Routes: `POST /api/subscribe/create-order`, `POST /api/subscribe/verify`, `POST /api/webhooks/razorpay` (backup), `GET /api/invoices/[id]`.
+- On payment success: `User.subscriptionStatus → ACTIVE`, `Subscription` row upserted with `currentPeriodEnd`, `Invoice` row marked `PAID`.
+- GST invoice PDF (`lib/pdf/invoice-document.tsx`): company header, bill-to, line item, totals with IGST 18%, PAID stamp, HSN 998314.
+- Success page at `/subscribe/success` with invoice download button.
+- `SubscribeButton` wired into both the dashboard subscribe gate and the report-page gate.
+
 ### Performance
 - `getCurrentUser` wrapped in React `cache()` so multiple call sites in one request share one round-trip.
 - `requireUserFast` skips the Clerk HTTP fetch — server actions and hot pages use it (20–50ms vs 800–1500ms).
@@ -88,46 +117,45 @@ A plain-English checklist of what's built, what's mocked, and what's still missi
 - **Generation screen lines** are a fixed-time animation. No real LLM call.
 - **Probe options** are hard-coded per case. The "MATCHES RESEARCH" label always points to a pre-chosen index.
 - **Comparable projects** in reports are pre-written, not retrieved.
-- **AACE panel statuses** are static per case. They do not yet flip based on document uploads (because uploads aren't built).
+- **Document extraction** is metadata-only. Files are not read or parsed — AACE flips are based on upload category, not file contents.
+- **GSTIN** on the invoice is illustrative. Real GST registration required before production billing.
 
 ---
 
 ## What's left to build for a full prototype
 
 ### High-impact next steps (no AI required)
-1. **Document upload (§23)** — 4 categories (market research, capex, schedule, org chart). Real file upload, mock extraction. AACE panel statuses flip from `missing → inferred → provided` deterministically based on uploaded filename keywords.
-2. **Pre-call brief generator (§26.4)** — templated string filling in the user's probe answers + Entry Score + Lead Heat. Email link in the consulting CTA pre-fills the brief. Looks AI-generated; it's `mustache`.
-3. **PDF / DOCX download with watermark (§19)** — `react-pdf` or `docx-js`. The brief gives the exact watermark text.
-4. **Razorpay India sandbox + GST invoice template (§28)** — Razorpay's test mode is free and has a real-looking UPI / card / NetBanking flow with GST PDF generation. Subscription state machine in our DB.
-5. **Calendly embeds (§26)** — replace the mailto CTAs with real Calendly slots; the booking webhook fires the pre-call brief generator.
-6. **Org-chart RACI gap analysis** — when the user uploads an org chart, extract role names (mock with regex), compare against a Pluto-style template, output the gap. This is the Funnel 2 wedge per §9.2.
+1. **Calendly embeds (§26)** — replace the mailto CTAs with real Calendly slots; the booking webhook fires the pre-call brief generator.
+2. **Org-chart RACI gap analysis** — when the user uploads an org chart, extract role names (mock with regex), compare against a Pluto-style template, output the gap. This is the Funnel 2 wedge per §9.2.
 
 ### Requires real AI (Anthropic API + a web search provider)
-7. **Live company research** — replace the animation with real web searches (Tavily free tier covers 1,000 / month). Find the company's revenue, leadership, capacity history, fed into probe context.
-8. **Per-project probe generation** — currently probes are hard-coded per case. With an LLM, generate probes from research findings.
-9. **Per-project report generation** — replace the canned case payloads with LLM-generated narratives. Provenance / citation layer per §29.5.
-10. **Adaptive probe depth after edits (§24.3)** — once a user starts editing seriously, the next probe gets more specific.
+3. **Live company research** — replace the animation with real web searches (Tavily free tier covers 1,000 / month). Find the company's revenue, leadership, capacity history, fed into probe context.
+4. **Per-project probe generation** — currently probes are hard-coded per case. With an LLM, generate probes from research findings.
+5. **Per-project report generation** — replace the canned case payloads with LLM-generated narratives. Provenance / citation layer per §29.5.
+6. **Adaptive probe depth after edits (§24.3)** — once a user starts editing seriously, the next probe gets more specific.
 
 ### Operator console — more views
-11. **Bookings calendar** (view 3 from §27).
-12. **Funnel analytics** — conversion rates by funnel and Lead Heat tier (view 4).
-13. **Calibration panel** — AI vs Harshit-manual scoring comparison (view 5).
-14. **Subscription analytics** — free-to-paid conversion, ARPU, churn, LTV by Entry Score tier (view 6).
-15. **Real-time alerts** — daily digest email + Slack webhook for Lead Heat > 8 and edit-threshold crossings.
+7. **Bookings calendar** (view 3 from §27).
+8. **Funnel analytics** — conversion rates by funnel and Lead Heat tier (view 4).
+9. **Calibration panel** — AI vs Harshit-manual scoring comparison (view 5).
+10. **Subscription analytics** — free-to-paid conversion, ARPU, churn, LTV by Entry Score tier (view 6).
+11. **Real-time alerts** — daily digest email + Slack webhook for Lead Heat > 8 and edit-threshold crossings.
 
 ### Infrastructure / commerce
-16. **Subscription enforcement** — block report generation past free-tier caps.
-17. **Token cap enforcement (§10.5)** — per-call accounting, soft warning at 70/90/100%, hard stop.
-18. **GST registration & invoicing pipeline** — sequential invoice numbers, HSN code 998314, IGST vs CGST/SGST split, PDF + email.
-19. **Domain allowlist learning (§15 Step 4)** — promote a domain to "trusted" after 3+ verified users.
-20. **Stripe** — international payments path.
-21. **SOC 2 prep + audit log** — every document access / export / payment logged.
+12. **Subscription enforcement** — block report generation past free-tier caps once subscription lapses.
+13. **Token cap enforcement (§10.5)** — per-call accounting, soft warning at 70/90/100%, hard stop.
+14. **Real GSTIN + invoicing pipeline** — sequential invoice numbers, IGST vs CGST/SGST split by state, PDF email delivery.
+15. **Domain allowlist learning (§15 Step 4)** — promote a domain to "trusted" after 3+ verified users.
+16. **Stripe** — international payments path.
+17. **SOC 2 prep + audit log** — every document access / export / payment logged.
 
 ---
 
-## Notes for the next session
+## Notes for next session
 
-- Recommended order: **document upload → pre-call brief → PDF download** before touching real AI. These unlock the most demo-perceptible features without burning tokens.
-- The Anthropic API + Tavily can be added on top of the existing case shape — the LLM just needs to produce a `ReportPayload`. Everything downstream already works.
-- `.env.local` controls all the gates (`ADMIN_EMAILS`, etc.). Keep secrets out of git.
-- Production build (`npm run build && npm start`) cuts dev-mode latency by 50–70% — useful for any speed-sensitive showcase.
+- Recommended order: **Calendly → RACI gap analysis → real AI (Anthropic + Tavily)**.
+- The Anthropic API can slot in at `completeProbes()` in `app/project/[id]/probes/actions.ts` — the LLM just needs to produce a `ReportPayload`. Everything downstream already works.
+- Razorpay test keys are in `.env.local`. Test card: `4111 1111 1111 1111`, any future expiry, any CVV. UPI: `success@razorpay`.
+- Webhook secret (`RAZORPAY_WEBHOOK_SECRET`) only needed once a real Razorpay webhook endpoint is configured in the dashboard.
+- `.env.local` controls all gates (`ADMIN_EMAILS`, Razorpay keys). Keep secrets out of git.
+- Production build (`npm run build && npm start`) cuts dev-mode latency by 50–70%.

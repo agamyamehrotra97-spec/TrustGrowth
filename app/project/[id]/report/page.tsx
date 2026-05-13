@@ -12,6 +12,10 @@ import { AACEPanel } from "@/components/report/aace-panel";
 import { ScheduleChart } from "@/components/report/schedule-chart";
 import { EditableMini } from "@/components/report/editable-mini";
 import { VisitPinger } from "@/components/report/visit-pinger";
+import { DocumentUpload } from "@/components/report/document-upload";
+import { applyDocumentUploads } from "@/lib/aace-rules";
+import { PDFDownloadButton } from "@/components/report/pdf-download-button";
+import { SubscribeButton } from "@/components/subscribe-button";
 
 type EditableKey =
   | "strategyRightToWin"
@@ -26,7 +30,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 
   const project = await prisma.project.findFirst({
     where: { id: params.id, userId: user.id },
-    include: { report: true, edits: true },
+    include: { report: true, edits: true, documents: { orderBy: { uploadedAt: "asc" } } },
   });
 
   if (!project || !project.report) notFound();
@@ -59,6 +63,10 @@ export default async function Page({ params }: { params: { id: string } }) {
   const narrativeFor = (k: EditableKey): string =>
     editsByKey[k] ?? data.narrative[k];
 
+  // Apply document-upload AACE overrides
+  const uploadedCategories = project.documents.map((d) => d.category as string);
+  const aaceItems = applyDocumentUploads(data.aaceDeliverables, uploadedCategories);
+
   return (
     <AppShell>
       <VisitPinger projectId={project.id} path={`/project/${project.id}/report`} />
@@ -90,9 +98,12 @@ export default async function Page({ params }: { params: { id: string } }) {
               SUBSCRIPTION:{" "}
               {user.subscriptionStatus === "FREE" ? "FREE TIER" : user.subscriptionTier?.toUpperCase()}
             </div>
-            <Button variant="ghost" size="sm" asChild className="mt-3">
-              <Link href="/dashboard">↻ Back to dashboard</Link>
-            </Button>
+            <div className="flex gap-2 mt-3 justify-end">
+              <PDFDownloadButton projectId={project.id} />
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/dashboard">↻ Back to dashboard</Link>
+              </Button>
+            </div>
           </div>
         </header>
 
@@ -204,13 +215,31 @@ export default async function Page({ params }: { params: { id: string } }) {
             title="AACE Class 5 Deliverables"
             subtitle="What the industry standard expects at FEL-1, vs what you have provided"
           />
-          <AACEPanel items={data.aaceDeliverables} />
+          <AACEPanel items={aaceItems} />
           <p className="font-mono text-[11px] text-ink-3 mt-5 leading-[1.65] tracking-wider">
             Source: AACE International Recommended Practice 18R-97 · Most Indian
             promoters at FEL-1 have product, capacity, location, and an EPC quote.
             They believe they have a Class-5 estimate; they actually have a guess
             dressed as one.
           </p>
+        </section>
+
+        {/* Document upload — maturation */}
+        <section className="mb-12">
+          <SectionHeader
+            title="Upload Supporting Documents"
+            subtitle="Each document you upload upgrades the AACE panel above — missing items become inferred or provided"
+          />
+          <DocumentUpload
+            projectId={project.id}
+            initialDocs={project.documents.map((d) => ({
+              id: d.id,
+              category: d.category,
+              originalName: d.originalName,
+              sizeBytes: d.sizeBytes,
+              uploadedAt: d.uploadedAt.toISOString(),
+            }))}
+          />
         </section>
 
         {/* CAPEX section */}
@@ -416,11 +445,18 @@ export default async function Page({ params }: { params: { id: string } }) {
               <p className="text-[14.5px] leading-[1.55] text-paper-2 mb-6">
                 {data.narrative.capexCta}
               </p>
-              <Button variant="accent" asChild>
-                <a href="mailto:hk2223@cornell.edu?subject=TrustGrowth%20Capex%20Review%20Request">
-                  Schedule a 30-min review with Harshit Kapoor →
-                </a>
-              </Button>
+              <div className="flex flex-col gap-3">
+                <Button variant="accent" asChild>
+                  <Link href={`/project/${project.id}/brief`}>
+                    View your pre-call brief →
+                  </Link>
+                </Button>
+                <Button variant="ghost" size="sm" asChild>
+                  <a href="mailto:hk2223@cornell.edu?subject=TrustGrowth%20Capex%20Review%20Request">
+                    Or email directly →
+                  </a>
+                </Button>
+              </div>
             </div>
             <div className="bg-paper-2 p-6">
               <Eyebrow className="mb-3">Project organization design</Eyebrow>
@@ -469,12 +505,8 @@ export default async function Page({ params }: { params: { id: string } }) {
             included · unlimited maturation, document upload, regenerations ·
             UPI, cards, NetBanking · GST invoice.
           </p>
-          <div className="flex gap-3 justify-center">
-            <Button asChild>
-              <a href="mailto:hk2223@cornell.edu?subject=TrustGrowth%20Standard%20Subscription">
-                Subscribe — ₹16,600/mo →
-              </a>
-            </Button>
+          <div className="flex gap-3 justify-center flex-wrap">
+            <SubscribeButton />
             <Button variant="ghost" asChild>
               <Link href="/dashboard">Done for now</Link>
             </Button>
