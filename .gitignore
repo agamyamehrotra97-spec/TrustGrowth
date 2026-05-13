@@ -1,0 +1,10 @@
+.claude/
+node_modules
+.next
+.env
+.env.local
+.env*.local
+.vercel
+*.log
+.DS_Store
+prisma/migrations/dev.db*

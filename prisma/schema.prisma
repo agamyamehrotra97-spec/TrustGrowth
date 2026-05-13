@@ -1,0 +1,148 @@
+// TrustGrowth AI Project Navigator — Prisma schema
+// Matches the data model in the product brief (Section 31)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                  String         @id @default(cuid())
+  clerkId             String         @unique
+  email               String         @unique
+  emailDomain         String
+  fullName            String?
+  companyName         String?
+  jobTitle            String?
+  country             String?
+  freeReportUsed      Boolean        @default(false)
+  subscriptionStatus  SubStatus      @default(FREE)
+  subscriptionTier    String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  projects            Project[]
+  subscription        Subscription?
+
+  @@index([email])
+  @@index([emailDomain])
+}
+
+model Project {
+  id                  String         @id @default(cuid())
+  userId              String
+  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product             String
+  capacityLow         Int
+  capacityHigh        Int
+  capacityUnit        String         @default("KTPA")
+  location            String
+  userClaimedStage    FelStage?
+  inferredStage       FelStage?
+  pdriOverall         Int?
+  pdriStrategy        Int?
+  pdriTechnology      Int?
+  pdriProject         Int?
+  pdriFinance         Int?
+  entryScore          Float?
+  entryScoreFactors   Json?
+  status              ProjectStatus  @default(DRAFT)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  answers             ProbeAnswer[]
+  report              Report?
+  edits               NarrativeEdit[]
+  visits              ReturnVisit[]
+
+  @@index([userId])
+}
+
+model NarrativeEdit {
+  id             String   @id @default(cuid())
+  projectId      String
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  contentKey     String
+  pathway        String
+  originalText   String
+  editedText     String
+  editCount      Int      @default(1)
+  totalEditDepth Int      @default(0)
+  firstEditAt    DateTime @default(now())
+  lastEditAt     DateTime @updatedAt
+
+  @@unique([projectId, contentKey])
+  @@index([projectId])
+}
+
+model ReturnVisit {
+  id          String   @id @default(cuid())
+  userId      String
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path        String
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([userId, createdAt])
+}
+
+model ProbeAnswer {
+  id            String   @id @default(cuid())
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  probeId       Int
+  pathway       String
+  hypothesis    String
+  selectedIndex Int
+  selectedText  String
+  createdAt     DateTime @default(now())
+
+  @@unique([projectId, probeId])
+}
+
+model Report {
+  id           String   @id @default(cuid())
+  projectId    String   @unique
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  payload      Json
+  generatedAt  DateTime @default(now())
+}
+
+model Subscription {
+  id           String     @id @default(cuid())
+  userId       String     @unique
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status       SubStatus  @default(FREE)
+  tier         String?
+  startedAt    DateTime?
+  currentPeriodEnd DateTime?
+  cancelAtPeriodEnd Boolean @default(false)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+enum SubStatus {
+  FREE
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+enum FelStage {
+  FEL_1
+  FEL_2
+  FEL_3
+  FID
+}
+
+enum ProjectStatus {
+  DRAFT
+  IN_PROGRESS
+  REPORT_READY
+  ARCHIVED
+}

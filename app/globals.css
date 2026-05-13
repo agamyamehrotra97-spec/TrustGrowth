@@ -1,0 +1,119 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --grain-opacity: 0.5;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    @apply bg-accent text-paper;
+  }
+
+  /* Subtle paper grain — present everywhere, never intrusive */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Tabular figures for numeric content */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* Editorial rule used to separate sections */
+  .rule {
+    @apply border-t border-ink/15;
+  }
+
+  /* Eyebrow label — used everywhere for small caps metadata lines */
+  .eyebrow {
+    @apply font-mono text-[11px] tracking-widest2 uppercase text-ink-3;
+  }
+
+  .eyebrow-accent {
+    @apply font-mono text-[11px] tracking-widest2 uppercase text-accent;
+  }
+
+  /* Card surface — slightly raised paper */
+  .surface {
+    @apply bg-paper-2 border border-paper-3/60;
+  }
+
+  /* Inverse surface for dark sections */
+  .surface-dark {
+    @apply bg-ink text-paper border border-ink-2;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+/* Clerk component theming overrides — keep our visual language */
+.cl-rootBox,
+.cl-card {
+  @apply !shadow-none !border !border-paper-3 !bg-paper !rounded-none;
+}
+
+.cl-formButtonPrimary {
+  @apply !bg-ink !text-paper !rounded-none !text-sm !font-medium !shadow-none hover:!bg-ink-2 !normal-case !tracking-normal;
+}
+
+.cl-formFieldInput {
+  @apply !rounded-none !border-paper-3 focus:!border-ink !shadow-none;
+}
+
+.cl-footerActionLink {
+  @apply !text-accent hover:!text-accent-dim;
+}
+
+.cl-headerTitle {
+  @apply !font-serif !text-3xl !font-medium !text-ink;
+}
+
+.cl-headerSubtitle,
+.cl-formFieldLabel,
+.cl-identityPreviewText,
+.cl-formResendCodeLink {
+  @apply !text-ink-2;
+}
+
+.cl-socialButtonsBlockButton {
+  @apply !rounded-none !border-paper-3 hover:!bg-paper-2;
+}
+
+.cl-dividerLine {
+  @apply !bg-paper-3;
+}
+
+.cl-dividerText {
+  @apply !text-ink-3;
+}
