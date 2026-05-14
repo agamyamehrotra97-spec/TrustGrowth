@@ -2,7 +2,6 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AppShell } from "@/components/app-shell";
-import { Eyebrow } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { NewProjectForm } from "./new-project-form";
 import { SubscribeButton } from "@/components/subscribe-button";
@@ -29,68 +28,58 @@ export default async function Page() {
 
   return (
     <AppShell>
-      <div className="px-8 lg:px-12 py-10 max-w-[1320px] mx-auto">
+      <div className="px-8 lg:px-12 py-10 max-w-[1200px] mx-auto">
         {/* Header */}
-        <div className="flex items-end justify-between border-b border-ink pb-7 mb-10">
-          <div>
-            <Eyebrow accent className="mb-3">
-              Welcome, {user.fullName?.split(" ")[0] ?? "there"}
-            </Eyebrow>
-            <h1 className="font-serif text-[44px] lg:text-[52px] leading-[1] tracking-[-0.03em] font-medium">
+        <div className="mb-10">
+          <p className="font-mono text-[11px] tracking-widest2 uppercase text-accent mb-2">
+            Welcome back, {user.fullName?.split(" ")[0] ?? "there"}
+          </p>
+          <div className="flex items-end justify-between">
+            <h1 className="text-[36px] lg:text-[44px] leading-[1.1] tracking-[-0.02em] font-bold text-ink">
               Your projects
             </h1>
-            <p className="text-[14.5px] text-ink-2 mt-3">
-              {user.companyName} · {user.jobTitle}
-            </p>
-          </div>
-          <div className="text-right">
-            <Eyebrow className="mb-1.5">Subscription</Eyebrow>
-            <div className="font-mono text-[14px] text-ink">
-              {isFree ? "FREE TIER" : user.subscriptionTier?.toUpperCase()}
-            </div>
-            <div className="font-mono text-[11px] text-ink-3 mt-1 tracking-widest2">
-              {isFree
-                ? `${projectsRemaining} of 1 project remaining`
-                : "Unlimited projects"}
+            <div className="text-right">
+              <div className="font-mono text-[12px] text-ink font-semibold">
+                {isFree ? "FREE TIER" : user.subscriptionTier?.toUpperCase()}
+              </div>
+              <div className="font-mono text-[10px] text-ink-3 mt-0.5 tracking-widest2 uppercase">
+                {isFree
+                  ? `${projectsRemaining} of 1 project remaining`
+                  : "Unlimited projects"}
+              </div>
             </div>
           </div>
+          <p className="text-[13px] text-ink-3 mt-1.5">
+            {user.companyName} · {user.jobTitle}
+          </p>
         </div>
 
         {/* Project list */}
         {projects.length === 0 ? (
           <EmptyState />
         ) : (
-          <div className="grid gap-px bg-paper-3 border border-paper-3 mb-12">
+          <div className="grid gap-3 mb-10">
             {projects.map((p) => (
               <Link
                 key={p.id}
-                href={
-                  p.report
-                    ? `/project/${p.id}/report`
-                    : `/project/${p.id}/probes`
-                }
-                className="bg-paper p-6 hover:bg-paper-2 transition-colors grid grid-cols-[1fr_auto] items-center group"
+                href={p.report ? `/project/${p.id}/report` : `/project/${p.id}/probes`}
+                className="bg-paper rounded-xl border border-paper-3 p-6 hover:border-ink-4 hover:shadow-sm transition-all grid grid-cols-[1fr_auto] items-center group"
               >
                 <div>
-                  <div className="flex items-baseline gap-3">
-                    <h3 className="font-serif text-[24px] font-medium tracking-tight">
-                      {p.product}
-                    </h3>
-                    <span className="font-mono text-[12px] text-ink-3">
-                      {p.capacityLow}–{p.capacityHigh} {p.capacityUnit}
-                    </span>
-                    <span className="font-mono text-[12px] text-ink-3">
-                      · {p.location}
-                    </span>
-                  </div>
-                  <Eyebrow className="mt-2">
+                  <h3 className="text-[18px] font-semibold text-ink tracking-tight">
+                    {p.product}
+                  </h3>
+                  <p className="text-[13px] text-ink-3 mt-1 font-mono">
+                    {p.capacityLow}–{p.capacityHigh} {p.capacityUnit} · {p.location}
+                  </p>
+                  <p className="font-mono text-[10px] tracking-widest2 uppercase mt-2 text-accent">
                     {p.report
                       ? `Report ready · ${new Date(p.report.generatedAt).toLocaleDateString()}`
                       : `Draft · ${p.status}`}
-                  </Eyebrow>
+                  </p>
                 </div>
                 <div className="font-mono text-[11px] text-accent tracking-widest2 group-hover:translate-x-1 transition-transform">
-                  {p.report ? "VIEW REPORT →" : "CONTINUE →"}
+                  {p.report ? "VIEW →" : "CONTINUE →"}
                 </div>
               </Link>
             ))}
@@ -99,11 +88,11 @@ export default async function Page() {
 
         {/* New project */}
         {projectsRemaining > 0 ? (
-          <section className="border-t border-ink pt-8">
-            <Eyebrow accent className="mb-3">
+          <section className="bg-paper rounded-xl border border-paper-3 p-8">
+            <p className="font-mono text-[11px] tracking-widest2 uppercase text-accent mb-3">
               Start a new project
-            </Eyebrow>
-            <h2 className="font-serif text-[32px] font-medium tracking-tight mb-6">
+            </p>
+            <h2 className="text-[24px] font-bold text-ink tracking-tight mb-6">
               Three inputs to begin.
             </h2>
             <NewProjectForm />
@@ -118,9 +107,11 @@ export default async function Page() {
 
 function EmptyState() {
   return (
-    <div className="border border-dashed border-paper-3 bg-paper-2/50 p-12 text-center mb-12">
-      <Eyebrow className="mb-3">No projects yet</Eyebrow>
-      <h2 className="font-serif text-[28px] font-medium tracking-tight">
+    <div className="rounded-xl border border-dashed border-paper-4 bg-paper p-16 text-center mb-10">
+      <p className="font-mono text-[11px] tracking-widest2 uppercase text-ink-3 mb-3">
+        No projects yet
+      </p>
+      <h2 className="text-[22px] font-bold text-ink tracking-tight">
         Start your first project below.
       </h2>
     </div>
@@ -129,25 +120,25 @@ function EmptyState() {
 
 function SubscribeGate({ isIndia }: { isIndia: boolean }) {
   return (
-    <section className="border border-dashed border-ink-3 bg-paper-2 p-10 text-center">
-      <Eyebrow accent className="mb-3">
+    <section className="bg-accent/5 rounded-xl border border-accent/20 p-10 text-center">
+      <p className="font-mono text-[11px] tracking-widest2 uppercase text-accent mb-3">
         Free tier · 1 project used
-      </Eyebrow>
-      <h2 className="font-serif text-[28px] font-medium tracking-tight mb-3">
+      </p>
+      <h2 className="text-[24px] font-bold text-ink tracking-tight mb-3">
         Want to start another project?
       </h2>
-      <p className="text-[15px] text-ink-2 max-w-[580px] mx-auto mb-6">
+      <p className="text-[14px] text-ink-3 max-w-[520px] mx-auto mb-6 leading-[1.65]">
         {isIndia ? (
-          <>Standard subscription — <strong className="font-semibold">₹16,600/month + 18% GST (₹19,588 total)</strong> · unlimited projects · document upload · PDF download · GST invoice · UPI, cards, NetBanking.</>
+          <>Standard — <strong className="font-semibold text-ink">₹16,600/month + 18% GST</strong> · unlimited projects · document upload · GST invoice.</>
         ) : (
-          <>Standard subscription — <strong className="font-semibold">$250/month</strong> · unlimited projects · document upload · PDF download · Visa, Mastercard, and more.</>
+          <>Standard — <strong className="font-semibold text-ink">$250/month</strong> · unlimited projects · document upload.</>
         )}
       </p>
       <div className="flex gap-3 justify-center flex-wrap">
         {isIndia ? <SubscribeButton /> : <StripeCheckoutButton />}
         <Button variant="ghost" asChild>
           <a href="mailto:hk2223@cornell.edu?subject=TrustGrowth%20Enquiry">
-            Talk to Harshit Kapoor
+            Talk to us
           </a>
         </Button>
       </div>

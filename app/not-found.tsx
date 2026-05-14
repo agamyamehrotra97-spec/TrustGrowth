@@ -16,7 +16,7 @@ export default function NotFound() {
           <Eyebrow accent className="mb-4">
             404 · Not found
           </Eyebrow>
-          <h1 className="font-serif text-[56px] font-medium tracking-[-0.03em] leading-tight mb-4">
+          <h1 className="text-[52px] font-bold tracking-[-0.03em] leading-tight mb-4">
             This page doesn&apos;t exist.
           </h1>
           <p className="text-[16px] text-ink-2 mb-8">

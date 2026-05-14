@@ -1,25 +1,27 @@
 import { MarketingNav } from "@/components/marketing/nav";
 import { Hero } from "@/components/marketing/hero";
-import { ResearchBand } from "@/components/marketing/research-band";
 import { StructuralCauses } from "@/components/marketing/structural-causes";
 import { PathwaysBand } from "@/components/marketing/pathways-band";
 import { HowItWorks } from "@/components/marketing/how-it-works";
-import { Pricing } from "@/components/marketing/pricing";
+import { OutputSection } from "@/components/marketing/output-section";
 import { WhoWeAre } from "@/components/marketing/who-we-are";
+import { Pricing } from "@/components/marketing/pricing";
 import { FinalCTA } from "@/components/marketing/final-cta";
+import { Footer } from "@/components/marketing/footer";
 
 export default function Page() {
   return (
-    <main className="pb-12">
+    <main>
       <MarketingNav />
       <Hero />
-      <ResearchBand />
       <StructuralCauses />
       <PathwaysBand />
       <HowItWorks />
-      <Pricing />
+      <OutputSection />
       <WhoWeAre />
+      <Pricing />
       <FinalCTA />
+      <Footer />
     </main>
   );
 }

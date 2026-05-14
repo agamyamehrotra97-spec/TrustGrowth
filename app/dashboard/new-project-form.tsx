@@ -71,7 +71,7 @@ export function NewProjectForm() {
         />
       </div>
 
-      <div className="bg-paper-2 border border-paper-3 px-4 py-3 font-mono text-[12px] text-ink-2 leading-[1.55]">
+      <div className="bg-accent-soft rounded-lg border border-accent/20 px-4 py-3 font-mono text-[12px] text-ink-2 leading-[1.55]">
         <strong className="text-accent tracking-widest2 uppercase">
           Curated cases ·{" "}
         </strong>
@@ -81,7 +81,7 @@ export function NewProjectForm() {
       </div>
 
       {error && (
-        <div className="border border-signal-red bg-accent-soft px-4 py-3 text-[13.5px] text-signal-red">
+        <div className="rounded-lg border border-signal-red/30 bg-signal-red/5 px-4 py-3 text-[13.5px] text-signal-red">
           {error}
         </div>
       )}

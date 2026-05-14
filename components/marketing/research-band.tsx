@@ -1,24 +1,20 @@
-import { Eyebrow } from "@/components/ui/typography";
+const metrics = [
+  { value: "$2.4B", label: "Capital under analysis" },
+  { value: "37%", label: "Avg. risk reduction" },
+  { value: "FEL 1–4", label: "Stage coverage" },
+  { value: "12 min", label: "To first readiness report" },
+];
 
 export function ResearchBand() {
-  const sources = [
-    "PMI Pulse 2017–18",
-    "Flyvbjerg's Oxford Megaproject Database",
-    "IPA Benchmarks",
-    "CII / UT Austin",
-  ];
   return (
-    <section className="bg-paper-2 border-y border-paper-3 px-8 lg:px-12 py-14">
+    <section className="bg-accent px-8 lg:px-16 py-10">
       <div className="max-w-[1320px] mx-auto">
-        <Eyebrow className="mb-5">Built on research from</Eyebrow>
-        <div className="flex flex-wrap gap-x-12 gap-y-3 items-baseline font-serif text-[22px] lg:text-[24px] font-medium">
-          {sources.map((s, i) => (
-            <span key={s} className="flex items-baseline gap-12">
-              {s}
-              {i < sources.length - 1 && (
-                <span className="text-ink-4 hidden lg:inline">·</span>
-              )}
-            </span>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+          {metrics.map((m) => (
+            <div key={m.value}>
+              <div className="text-[32px] font-bold text-white tracking-tight leading-none">{m.value}</div>
+              <div className="font-mono text-[11px] tracking-widest2 uppercase text-white/60 mt-2">{m.label}</div>
+            </div>
           ))}
         </div>
       </div>

@@ -18,13 +18,13 @@ export default function RootLayout({
     <ClerkProvider
       appearance={{
         variables: {
-          colorPrimary: "#1a1612",
-          colorText: "#1a1612",
-          colorBackground: "#f5f0e8",
-          colorInputBackground: "#f5f0e8",
-          colorInputText: "#1a1612",
-          fontFamily: '"Inter Tight", system-ui, sans-serif',
-          borderRadius: "0px",
+          colorPrimary: "#1B5C3A",
+          colorText: "#101C27",
+          colorBackground: "#FFFFFF",
+          colorInputBackground: "#FFFFFF",
+          colorInputText: "#101C27",
+          fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+          borderRadius: "8px",
         },
       }}
     >

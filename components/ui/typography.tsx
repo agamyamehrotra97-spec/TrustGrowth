@@ -12,7 +12,7 @@ export function Eyebrow({
   return (
     <div
       className={cn(
-        "font-mono text-[10.5px] tracking-widest2 uppercase",
+        "font-mono text-[11px] tracking-widest2 uppercase",
         accent ? "text-accent" : "text-ink-3",
         className,
       )}
@@ -32,13 +32,11 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("border-t border-ink pt-4 mb-7", className)}>
-      <h2 className="font-serif text-[32px] leading-none tracking-tight font-medium text-ink mb-1.5">
+    <header className={cn("border-t border-paper-3 pt-4 mb-7", className)}>
+      <h2 className="text-[28px] leading-tight tracking-tight font-bold text-ink mb-1.5">
         {title}
       </h2>
-      {subtitle && (
-        <Eyebrow className="text-ink-3">{subtitle}</Eyebrow>
-      )}
+      {subtitle && <Eyebrow className="text-ink-3">{subtitle}</Eyebrow>}
     </header>
   );
 }

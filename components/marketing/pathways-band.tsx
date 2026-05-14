@@ -1,63 +1,60 @@
-import { Eyebrow } from "@/components/ui/typography";
-
-const pathways = [
-  {
-    n: "I",
-    name: "Strategy",
-    q: "Why this project, why us, why now?",
-    note: "Foundation",
-  },
-  {
-    n: "II",
-    name: "Technology",
-    q: "Which proven process route, at what efficiency?",
-    note: "Builds on Strategy",
-  },
-  {
-    n: "III",
-    name: "Project",
-    q: "How will we execute, at what cost and schedule?",
-    note: "Builds on both",
-  },
-  {
-    n: "IV",
-    name: "Finance",
-    q: "How is this funded, at what return, with what risk?",
-    note: "Downstream — the receipt",
-  },
+const stages = [
+  { pct: 18, label: "FEL 1", sublabel: "Definition gap" },
+  { pct: 32, label: "FEL 2", sublabel: "Scope drift" },
+  { pct: 56, label: "FEL 3", sublabel: "Estimate variance" },
+  { pct: 78, label: "FID", sublabel: "Decision misalignment" },
+  { pct: 96, label: "Execution", sublabel: "Schedule slip" },
 ];
 
 export function PathwaysBand() {
+  const maxPct = 96;
   return (
-    <section className="bg-ink text-paper px-8 lg:px-12 py-20">
+    <section className="px-8 lg:px-16 py-20 border-t border-paper-3 bg-paper-2">
       <div className="max-w-[1320px] mx-auto">
-        <Eyebrow accent className="mb-4">
-          The ontology
-        </Eyebrow>
-        <h2 className="font-serif text-[44px] lg:text-[56px] leading-[1.05] tracking-[-0.025em] font-medium text-paper mb-14 text-balance">
-          Four pathways. Three gates. One FID.
-        </h2>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-ink-2">
-          {pathways.map((p, i) => (
-            <div key={p.name} className="bg-ink p-7 lg:p-8">
-              <Eyebrow accent>{p.note}</Eyebrow>
-              <div className="font-serif italic text-[14px] text-paper-3 mt-3">
-                Pathway {p.n}
-              </div>
-              <div className="font-serif text-[40px] font-medium tracking-tight mt-1">
-                {p.name}
-              </div>
-              <div className="text-[14.5px] text-paper-2 mt-5 leading-[1.55]">
-                {p.q}
-              </div>
-            </div>
-          ))}
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between mb-12 gap-4">
+          <div>
+            <p className="font-mono text-[11px] tracking-widest2 uppercase text-ink-3 mb-4">
+              Where risk compounds
+            </p>
+            <h2 className="text-[28px] lg:text-[36px] leading-[1.15] tracking-[-0.02em] font-bold text-ink">
+              FEL 1 → Execution
+            </h2>
+          </div>
+          <p className="text-[13px] text-ink-3 lg:max-w-[340px] leading-[1.6]">
+            Risk becomes structurally embedded at each gate. By FID, 78% of
+            overrun potential is already locked in.
+          </p>
         </div>
 
-        <p className="font-serif italic text-[22px] lg:text-[24px] text-paper-2 mt-14 max-w-[820px] text-balance">
-          Get the order wrong, and everything downstream is unreliable.
-        </p>
+        {/* Bar chart */}
+        <div className="flex items-end gap-3 h-[240px]">
+          {stages.map((s) => {
+            const heightPct = (s.pct / maxPct) * 100;
+            return (
+              <div key={s.label} className="flex-1 flex flex-col items-center gap-3">
+                {/* Percentage label */}
+                <span className="font-mono text-[12px] font-semibold text-accent">
+                  {s.pct}%
+                </span>
+                {/* Bar */}
+                <div className="w-full flex items-end" style={{ height: "180px" }}>
+                  <div
+                    className="w-full rounded-t-md transition-all"
+                    style={{
+                      height: `${heightPct}%`,
+                      background: `rgba(27, 92, 58, ${0.3 + (s.pct / maxPct) * 0.7})`,
+                    }}
+                  />
+                </div>
+                {/* Labels */}
+                <div className="text-center">
+                  <div className="text-[12px] font-semibold text-ink">{s.label}</div>
+                  <div className="text-[10px] text-ink-3 mt-0.5 leading-tight">{s.sublabel}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

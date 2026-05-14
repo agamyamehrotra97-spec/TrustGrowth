@@ -10,7 +10,8 @@ import { computeEntryScore } from "@/lib/entry-score";
 const answerSchema = z.object({
   projectId: z.string(),
   probeId: z.coerce.number().int().min(1).max(7),
-  selectedIndex: z.coerce.number().int().min(0),
+  selectedIndex: z.coerce.number().int().min(-2),
+  editedText: z.string().default(""),
 });
 
 export async function saveAnswer(formData: FormData) {
@@ -19,6 +20,7 @@ export async function saveAnswer(formData: FormData) {
     projectId: formData.get("projectId"),
     probeId: formData.get("probeId"),
     selectedIndex: formData.get("selectedIndex"),
+    editedText: formData.get("editedText") ?? "",
   });
 
   const project = await prisma.project.findFirst({
@@ -35,13 +37,16 @@ export async function saveAnswer(formData: FormData) {
   const probe = kase.probes.find((p) => p.id === parsed.probeId);
   if (!probe) throw new Error("Probe not found");
 
+  // -2 = skipped, -1 = edited (free text), 0+ = accepted
+  const selectedText = parsed.editedText || "";
+
   await prisma.probeAnswer.upsert({
     where: {
       projectId_probeId: { projectId: parsed.projectId, probeId: parsed.probeId },
     },
     update: {
       selectedIndex: parsed.selectedIndex,
-      selectedText: probe.options[parsed.selectedIndex] ?? "",
+      selectedText,
       hypothesis: probe.hypothesis,
       pathway: probe.pathway,
     },
@@ -49,7 +54,7 @@ export async function saveAnswer(formData: FormData) {
       projectId: parsed.projectId,
       probeId: parsed.probeId,
       selectedIndex: parsed.selectedIndex,
-      selectedText: probe.options[parsed.selectedIndex] ?? "",
+      selectedText,
       hypothesis: probe.hypothesis,
       pathway: probe.pathway,
     },
@@ -74,7 +79,10 @@ export async function completeProbes(projectId: string) {
     project.location,
   );
 
-  if (project.answers.length < kase.probes.length) {
+  // -2 (skipped) counts as answered
+  const answeredIds = new Set(project.answers.map((a) => a.probeId));
+  const allAnswered = kase.probes.every((p) => answeredIds.has(p.id));
+  if (!allAnswered) {
     throw new Error("Not all probes answered");
   }
 

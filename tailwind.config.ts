@@ -10,35 +10,35 @@ const config: Config = {
     extend: {
       colors: {
         ink: {
-          DEFAULT: "#1a1612",
-          2: "#3a342d",
-          3: "#6b6358",
-          4: "#9a9286",
+          DEFAULT: "#101C27",
+          2: "#2D3F52",
+          3: "#617A94",
+          4: "#8EA5BB",
         },
         paper: {
-          DEFAULT: "#f5f0e8",
-          2: "#ebe4d6",
-          3: "#ddd3bf",
-          4: "#c8bda5",
+          DEFAULT: "#FFFFFF",
+          2: "#F4F7FA",
+          3: "#E1EBF2",
+          4: "#C5D4DF",
         },
         accent: {
-          DEFAULT: "#b8471f",
-          dim: "#8a3416",
-          soft: "#fef0e8",
+          DEFAULT: "#1B5C3A",
+          dim: "#134529",
+          soft: "#EAF5EE",
         },
         signal: {
-          green: "#3d6b3a",
-          amber: "#a8761c",
-          red: "#992b1a",
+          green: "#16A34A",
+          amber: "#D97706",
+          red: "#DC2626",
         },
       },
       fontFamily: {
-        serif: ['"Cormorant Garamond"', "Georgia", "serif"],
-        sans: ['"Inter Tight"', '"Helvetica Neue"', "system-ui", "sans-serif"],
+        serif: ['"Plus Jakarta Sans"', '"Helvetica Neue"', "system-ui", "sans-serif"],
+        sans: ['"Plus Jakarta Sans"', '"Helvetica Neue"', "system-ui", "sans-serif"],
         mono: ['"JetBrains Mono"', '"IBM Plex Mono"', "ui-monospace", "monospace"],
       },
       letterSpacing: {
-        widest2: "0.18em",
+        widest2: "0.14em",
       },
       keyframes: {
         fadeIn: {

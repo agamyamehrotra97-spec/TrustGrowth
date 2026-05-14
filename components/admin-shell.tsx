@@ -6,7 +6,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-paper">
       <header className="bg-ink text-paper px-8 lg:px-12 py-4 flex items-center justify-between border-b-2 border-accent">
         <Link href="/admin" className="flex items-center gap-4 group">
-          <span className="font-serif text-[20px] font-medium tracking-tight">
+          <span className="text-[17px] font-bold tracking-tight">
             TrustGrowth
           </span>
           <span className="font-mono text-[10.5px] text-accent tracking-widest2 uppercase">

@@ -8,9 +8,9 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "flex h-11 w-full border border-paper-3 bg-paper px-3.5 py-2 text-[15px] text-ink",
+      "flex h-10 w-full rounded-md border border-paper-3 bg-paper px-3.5 py-2 text-[14px] text-ink",
       "placeholder:text-ink-4",
-      "focus:outline-none focus:border-ink focus:ring-0",
+      "focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/20",
       "transition-colors",
       "disabled:opacity-50 disabled:cursor-not-allowed",
       className,
@@ -27,7 +27,7 @@ export const Label = React.forwardRef<
   <label
     ref={ref}
     className={cn(
-      "block font-mono text-[11px] tracking-widest2 uppercase text-ink-2 mb-1.5",
+      "block font-mono text-[11px] tracking-widest2 uppercase text-ink-3 mb-1.5",
       className,
     )}
     {...props}
@@ -42,8 +42,8 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      "flex h-11 w-full border border-paper-3 bg-paper px-3.5 py-2 text-[15px] text-ink",
-      "focus:outline-none focus:border-ink",
+      "flex h-10 w-full rounded-md border border-paper-3 bg-paper px-3.5 py-2 text-[14px] text-ink",
+      "focus:outline-none focus:border-accent",
       "transition-colors cursor-pointer",
       className,
     )}

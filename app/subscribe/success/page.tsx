@@ -39,7 +39,7 @@ export default async function SuccessPage({
   return (
     <AppShell>
       <div className="px-8 lg:px-12 py-16 max-w-[680px] mx-auto text-center">
-        <div className="inline-block font-mono text-[11px] bg-signal-green text-paper px-4 py-1.5 tracking-widest uppercase mb-8">
+        <div className="inline-block font-mono text-[11px] bg-signal-green text-white rounded-full px-4 py-1.5 tracking-widest uppercase mb-8">
           ✓ Payment successful
         </div>
 
@@ -47,7 +47,7 @@ export default async function SuccessPage({
           Welcome to TrustGrowth Standard
         </Eyebrow>
 
-        <h1 className="font-serif text-[44px] lg:text-[52px] leading-none tracking-[-0.03em] font-medium mb-6">
+        <h1 className="text-[40px] lg:text-[48px] leading-none tracking-[-0.02em] font-bold mb-6">
           You&rsquo;re subscribed.
         </h1>
 
@@ -59,7 +59,7 @@ export default async function SuccessPage({
             : "Your GST invoice is ready below."}
         </p>
 
-        <div className="bg-paper-2 border border-paper-3 p-8 mb-8 text-left">
+        <div className="bg-paper-2 rounded-xl border border-paper-3 p-8 mb-8 text-left">
           <Eyebrow className="mb-4">What&rsquo;s included</Eyebrow>
           <ul className="space-y-2 text-[14px] text-ink-2 leading-[1.6]">
             {[

@@ -1,20 +1,36 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 export function FinalCTA() {
   return (
-    <section className="bg-paper-2 border-t border-paper-3 px-8 lg:px-12 py-24">
-      <div className="max-w-[1100px] mx-auto text-center">
-        <h2 className="font-serif text-[48px] lg:text-[64px] leading-[1.02] tracking-[-0.03em] font-medium mb-6 text-balance">
-          See where your project stands.
-        </h2>
-        <p className="text-[17px] text-ink-2 max-w-[600px] mx-auto mb-10">
-          Free for your first project. Corporate email required. Your data is
-          encrypted, private, and deletable at any time.
+    <section className="bg-accent px-8 lg:px-16 py-24">
+      <div className="max-w-[1320px] mx-auto text-center">
+        <p className="font-mono text-[11px] tracking-widest2 uppercase text-white/60 mb-5">
+          Begin
         </p>
-        <Button size="lg" asChild>
-          <Link href="/sign-up">Start your assessment →</Link>
-        </Button>
+        <h2 className="text-[40px] lg:text-[56px] leading-[1.05] tracking-[-0.02em] font-bold text-white mb-5 text-balance">
+          Start your project assessment.
+        </h2>
+        <p className="text-[15px] text-white/70 max-w-[480px] mx-auto mb-10">
+          A guided 12-minute assessment delivers your first readiness report and
+          risk pathway — no integration required.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/sign-up"
+            className="h-12 px-7 bg-white text-accent text-[14px] font-semibold rounded-md inline-flex items-center hover:bg-white/90 transition-colors"
+          >
+            Start Project Assessment
+          </Link>
+          <Link
+            href="#reports"
+            className="h-12 px-7 border border-white/30 text-white text-[14px] font-medium rounded-md inline-flex items-center hover:bg-white/10 transition-colors"
+          >
+            View Sample Report
+          </Link>
+        </div>
+        <p className="font-mono text-[11px] text-white/40 tracking-widest2 uppercase mt-8">
+          SOC 2 · ISO 27001 · GDPR
+        </p>
       </div>
     </section>
   );
