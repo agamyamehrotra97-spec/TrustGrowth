@@ -202,6 +202,10 @@ function paise(p: number) {
   return `₹ ${(p / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
 }
 
+function cents(c: number) {
+  return `$ ${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+}
+
 export type InvoiceDocProps = {
   invoiceNo:    string;
   invoiceDate:  string; // ISO date string
@@ -213,6 +217,8 @@ export type InvoiceDocProps = {
   gstPaise:     number;
   totalPaise:   number;
   razorpayPaymentId: string;
+  provider?: "RAZORPAY" | "STRIPE";
+  stripePaymentIntentId?: string | null;
 };
 
 export function InvoicePDFDocument({
@@ -226,15 +232,23 @@ export function InvoicePDFDocument({
   gstPaise,
   totalPaise,
   razorpayPaymentId,
+  provider = "RAZORPAY",
+  stripePaymentIntentId,
 }: InvoiceDocProps) {
-  const date = new Date(invoiceDate).toLocaleDateString("en-IN", {
+  const isStripe = provider === "STRIPE";
+  const locale = isStripe ? "en-US" : "en-IN";
+  const date = new Date(invoiceDate).toLocaleDateString(locale, {
     day: "2-digit", month: "long", year: "numeric",
   });
   const periodEnd = new Date(invoiceDate);
   periodEnd.setMonth(periodEnd.getMonth() + 1);
-  const periodEndStr = periodEnd.toLocaleDateString("en-IN", {
+  const periodEndStr = periodEnd.toLocaleDateString(locale, {
     day: "2-digit", month: "long", year: "numeric",
   });
+  const fmt = isStripe ? cents : paise;
+  const paymentRef = isStripe ? (stripePaymentIntentId ?? "—") : razorpayPaymentId;
+  const invoiceTitle = isStripe ? "RECEIPT" : "TAX INVOICE";
+  const currencyNote = isStripe ? "USD · Payment received via Stripe" : "INR · Payment received via Razorpay";
 
   return (
     <Document
@@ -252,7 +266,7 @@ export function InvoicePDFDocument({
             <Text style={[s.value, { fontSize: 8, color: C.ink3 }]}>SAC / HSN: 998314</Text>
           </View>
           <View style={{ alignItems: "flex-end" }}>
-            <Text style={s.invoiceTitle}>TAX INVOICE</Text>
+            <Text style={s.invoiceTitle}>{invoiceTitle}</Text>
             <Text style={s.invoiceNo}>{invoiceNo}</Text>
             <Text style={s.metaMono}>Date: {date}</Text>
             <Text style={s.metaMono}>Due: {date} (paid)</Text>
@@ -272,7 +286,7 @@ export function InvoicePDFDocument({
           </View>
           <View style={s.col}>
             <Text style={s.label}>Payment reference</Text>
-            <Text style={[s.value, { fontFamily: "Courier", fontSize: 8 }]}>{razorpayPaymentId}</Text>
+            <Text style={[s.value, { fontFamily: "Courier", fontSize: 8 }]}>{paymentRef}</Text>
             <Text style={[s.label, { marginTop: 8 }]}>Subscription period</Text>
             <Text style={s.value}>{date} — {periodEndStr}</Text>
             <Text style={[s.label, { marginTop: 8 }]}>Plan</Text>
@@ -298,27 +312,36 @@ export function InvoicePDFDocument({
           </View>
           <Text style={[s.tableCell, { flex: 1, fontFamily: "Courier" }]}>998314</Text>
           <Text style={[s.tableCellRight, { flex: 1, fontFamily: "Courier" }]}>1</Text>
-          <Text style={[s.tableCellRight, { flex: 1.5, fontFamily: "Courier" }]}>{paise(basePaise)}</Text>
-          <Text style={[s.tableCellRight, { flex: 1.5, fontFamily: "Courier" }]}>{paise(basePaise)}</Text>
+          <Text style={[s.tableCellRight, { flex: 1.5, fontFamily: "Courier" }]}>{fmt(basePaise)}</Text>
+          <Text style={[s.tableCellRight, { flex: 1.5, fontFamily: "Courier" }]}>{fmt(basePaise)}</Text>
         </View>
 
         {/* Totals */}
         <View style={s.totalBox}>
-          <View style={[s.row, { marginBottom: 6 }]}>
-            <Text style={s.totalLabel}>Subtotal (excl. GST)</Text>
-            <Text style={s.totalValue}>{paise(basePaise)}</Text>
-          </View>
-          <View style={[s.row, { marginBottom: 6 }]}>
-            <Text style={s.totalLabel}>IGST @ 18%</Text>
-            <Text style={s.totalValue}>{paise(gstPaise)}</Text>
-          </View>
-          <View style={[s.hrThin, { marginVertical: 6 }]} />
-          <View style={s.row}>
-            <Text style={s.grandTotalLabel}>Total</Text>
-            <Text style={s.grandTotalValue}>{paise(totalPaise)}</Text>
-          </View>
+          {isStripe ? (
+            <View style={s.row}>
+              <Text style={s.grandTotalLabel}>Total</Text>
+              <Text style={s.grandTotalValue}>{fmt(totalPaise)}</Text>
+            </View>
+          ) : (
+            <>
+              <View style={[s.row, { marginBottom: 6 }]}>
+                <Text style={s.totalLabel}>Subtotal (excl. GST)</Text>
+                <Text style={s.totalValue}>{fmt(basePaise)}</Text>
+              </View>
+              <View style={[s.row, { marginBottom: 6 }]}>
+                <Text style={s.totalLabel}>IGST @ 18%</Text>
+                <Text style={s.totalValue}>{fmt(gstPaise)}</Text>
+              </View>
+              <View style={[s.hrThin, { marginVertical: 6 }]} />
+              <View style={s.row}>
+                <Text style={s.grandTotalLabel}>Total</Text>
+                <Text style={s.grandTotalValue}>{fmt(totalPaise)}</Text>
+              </View>
+            </>
+          )}
           <Text style={[s.metaMono, { marginTop: 6, textAlign: "left", color: C.ink3, fontSize: 7 }]}>
-            INR · Payment received via Razorpay
+            {currencyNote}
           </Text>
         </View>
 

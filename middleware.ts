@@ -30,7 +30,7 @@ export default clerkMiddleware(async (auth, req) => {
   // Enforce authentication (redirects to sign-in if unauthenticated)
   await auth.protect();
 
-  const { userId } = auth;
+  const { userId } = await auth();
   if (!userId) return;
 
   // Skip the API call if we already verified this user recently

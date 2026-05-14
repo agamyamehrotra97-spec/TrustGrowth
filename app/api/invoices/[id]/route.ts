@@ -33,7 +33,9 @@ export async function GET(
     basePaise:         invoice.basePaise,
     gstPaise:          invoice.gstPaise,
     totalPaise:        invoice.totalPaise,
-    razorpayPaymentId: invoice.razorpayPaymentId ?? "—",
+    razorpayPaymentId:      invoice.razorpayPaymentId ?? "—",
+    provider:               invoice.provider as "RAZORPAY" | "STRIPE",
+    stripePaymentIntentId:  invoice.stripePaymentIntentId,
   });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -6,6 +6,7 @@ import { Eyebrow } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { NewProjectForm } from "./new-project-form";
 import { SubscribeButton } from "@/components/subscribe-button";
+import { StripeCheckoutButton } from "@/components/stripe-checkout-button";
 
 export const dynamic = "force-dynamic";
 
@@ -108,7 +109,7 @@ export default async function Page() {
             <NewProjectForm />
           </section>
         ) : (
-          <SubscribeGate />
+          <SubscribeGate isIndia={user.country === "India"} />
         )}
       </div>
     </AppShell>
@@ -126,7 +127,7 @@ function EmptyState() {
   );
 }
 
-function SubscribeGate() {
+function SubscribeGate({ isIndia }: { isIndia: boolean }) {
   return (
     <section className="border border-dashed border-ink-3 bg-paper-2 p-10 text-center">
       <Eyebrow accent className="mb-3">
@@ -136,13 +137,14 @@ function SubscribeGate() {
         Want to start another project?
       </h2>
       <p className="text-[15px] text-ink-2 max-w-[580px] mx-auto mb-6">
-        Standard subscription —{" "}
-        <strong className="font-semibold">₹16,600/month + 18% GST (₹19,588 total)</strong> ·
-        unlimited projects · document upload · PDF download · GST invoice ·
-        UPI, cards, NetBanking.
+        {isIndia ? (
+          <>Standard subscription — <strong className="font-semibold">₹16,600/month + 18% GST (₹19,588 total)</strong> · unlimited projects · document upload · PDF download · GST invoice · UPI, cards, NetBanking.</>
+        ) : (
+          <>Standard subscription — <strong className="font-semibold">$250/month</strong> · unlimited projects · document upload · PDF download · Visa, Mastercard, and more.</>
+        )}
       </p>
       <div className="flex gap-3 justify-center flex-wrap">
-        <SubscribeButton />
+        {isIndia ? <SubscribeButton /> : <StripeCheckoutButton />}
         <Button variant="ghost" asChild>
           <a href="mailto:hk2223@cornell.edu?subject=TrustGrowth%20Enquiry">
             Talk to Harshit Kapoor

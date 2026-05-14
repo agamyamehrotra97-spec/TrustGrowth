@@ -1,6 +1,6 @@
 # TrustGrowth AI Project Navigator — Prototype Status
 
-Last updated: 2026-05-13
+Last updated: 2026-05-14
 
 A plain-English checklist of what's built, what's mocked, and what's still missing — measured against the Product Brief.
 
@@ -34,7 +34,7 @@ A plain-English checklist of what's built, what's mocked, and what's still missi
   - Variance flags vs norms (Engineering / Procurement / Construction / Contingency).
   - L1 schedule chart with critical-path note.
   - Three consulting CTAs — primary CTA links to pre-call brief.
-  - Subscription gate with live Razorpay checkout.
+  - Subscription gate — Razorpay for India, Stripe for international.
 - Watermark banner persistent on every page.
 
 ### Multi-product cases (no AI needed)
@@ -95,14 +95,24 @@ A plain-English checklist of what's built, what's mocked, and what's still missi
 - Footer on every page: `GENERATED USING TRUSTGROWTH AI PROJECT NAVIGATOR — DATA MAY NOT BE CORRECT · PROTOTYPE · NOT FOR DISTRIBUTION`.
 - "↓ Download PDF" button in the report header. `lib/pdf/report-document.tsx`.
 
-### Razorpay subscription + GST invoice (§28)
+### Razorpay subscription + GST invoice — India (§28)
 - Full payment flow: create-order → Razorpay checkout (UPI / card / NetBanking) → HMAC signature verify → subscription activated → GST invoice PDF.
 - Pricing: ₹16,600 base + 18% IGST = **₹19,588/month total**.
 - Routes: `POST /api/subscribe/create-order`, `POST /api/subscribe/verify`, `POST /api/webhooks/razorpay` (backup), `GET /api/invoices/[id]`.
 - On payment success: `User.subscriptionStatus → ACTIVE`, `Subscription` row upserted with `currentPeriodEnd`, `Invoice` row marked `PAID`.
 - GST invoice PDF (`lib/pdf/invoice-document.tsx`): company header, bill-to, line item, totals with IGST 18%, PAID stamp, HSN 998314.
 - Success page at `/subscribe/success` with invoice download button.
-- `SubscribeButton` wired into both the dashboard subscribe gate and the report-page gate.
+
+### Stripe subscription — International (§28)
+- Full payment flow: create Stripe Checkout Session → hosted Stripe checkout → `checkout.session.completed` webhook → subscription activated → receipt PDF.
+- Pricing: **$250/month** (no GST for international).
+- Routes: `POST /api/stripe/create-checkout`, `POST /api/webhooks/stripe`.
+- On payment success: same DB transaction as Razorpay — `User.subscriptionStatus → ACTIVE`, `Subscription` upserted, `Invoice` marked `PAID`.
+- Receipt PDF reuses `lib/pdf/invoice-document.tsx` — renders as "RECEIPT" in USD with no GST section when `provider = STRIPE`.
+- Success page handles both `?invoiceId=` (Razorpay) and `?session_id=` (Stripe) redirects.
+- **Country-based routing**: payment gate shows Razorpay for `country = "India"`, Stripe for all other countries. Copy and pricing adapt to match.
+- `Invoice.provider` field (RAZORPAY | STRIPE) tracks which path was used.
+- Test keys in `.env.local`. Test card: `4242 4242 4242 4242`, any future expiry, any CVV.
 
 ### Performance
 - `getCurrentUser` wrapped in React `cache()` so multiple call sites in one request share one round-trip.
@@ -119,6 +129,7 @@ A plain-English checklist of what's built, what's mocked, and what's still missi
 - **Comparable projects** in reports are pre-written, not retrieved.
 - **Document extraction** is metadata-only. Files are not read or parsed — AACE flips are based on upload category, not file contents.
 - **GSTIN** on the invoice is illustrative. Real GST registration required before production billing.
+- **Stripe webhook** (`STRIPE_WEBHOOK_SECRET`) is a placeholder in dev — subscription activates via success-page redirect instead. Configure the webhook for production.
 
 ---
 
@@ -146,8 +157,8 @@ A plain-English checklist of what's built, what's mocked, and what's still missi
 13. **Token cap enforcement (§10.5)** — per-call accounting, soft warning at 70/90/100%, hard stop.
 14. **Real GSTIN + invoicing pipeline** — sequential invoice numbers, IGST vs CGST/SGST split by state, PDF email delivery.
 15. **Domain allowlist learning (§15 Step 4)** — promote a domain to "trusted" after 3+ verified users.
-16. **Stripe** — international payments path.
-17. **SOC 2 prep + audit log** — every document access / export / payment logged.
+16. **SOC 2 prep + audit log** — every document access / export / payment logged.
+17. **Stripe webhook for production** — configure endpoint in Stripe dashboard, set `STRIPE_WEBHOOK_SECRET` in env.
 
 ---
 
@@ -156,6 +167,7 @@ A plain-English checklist of what's built, what's mocked, and what's still missi
 - Recommended order: **Calendly → RACI gap analysis → real AI (Anthropic + Tavily)**.
 - The Anthropic API can slot in at `completeProbes()` in `app/project/[id]/probes/actions.ts` — the LLM just needs to produce a `ReportPayload`. Everything downstream already works.
 - Razorpay test keys are in `.env.local`. Test card: `4111 1111 1111 1111`, any future expiry, any CVV. UPI: `success@razorpay`.
-- Webhook secret (`RAZORPAY_WEBHOOK_SECRET`) only needed once a real Razorpay webhook endpoint is configured in the dashboard.
-- `.env.local` controls all gates (`ADMIN_EMAILS`, Razorpay keys). Keep secrets out of git.
+- Stripe test keys are in `.env.local`. Test card: `4242 4242 4242 4242`, any future expiry, any CVV.
+- Stripe webhook for local testing: install Stripe CLI → `stripe listen --forward-to localhost:3000/api/webhooks/stripe` → copy printed secret into `STRIPE_WEBHOOK_SECRET`.
+- `.env.local` controls all gates (`ADMIN_EMAILS`, Razorpay keys, Stripe keys). Keep secrets out of git.
 - Production build (`npm run build && npm start`) cuts dev-mode latency by 50–70%.

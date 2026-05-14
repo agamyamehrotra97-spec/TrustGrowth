@@ -40,17 +40,26 @@ export const getCurrentUser = cache(async () => {
   let dbUser = await prisma.user.findUnique({ where: { clerkId: userId } });
 
   if (!dbUser) {
-    dbUser = await prisma.user.create({
-      data: {
-        clerkId: userId,
-        email: primaryEmail,
-        emailDomain: domain,
-        fullName,
-        companyName: (clerkUser.publicMetadata?.companyName as string) ?? null,
-        jobTitle: (clerkUser.publicMetadata?.jobTitle as string) ?? null,
-        country: (clerkUser.publicMetadata?.country as string) ?? null,
-      },
-    });
+    // User re-signed up with the same email (new Clerk ID, existing email row)
+    const existingByEmail = await prisma.user.findUnique({ where: { email: primaryEmail } });
+    if (existingByEmail) {
+      dbUser = await prisma.user.update({
+        where: { email: primaryEmail },
+        data: { clerkId: userId, emailDomain: domain, fullName },
+      });
+    } else {
+      dbUser = await prisma.user.create({
+        data: {
+          clerkId: userId,
+          email: primaryEmail,
+          emailDomain: domain,
+          fullName,
+          companyName: (clerkUser.publicMetadata?.companyName as string) ?? null,
+          jobTitle: (clerkUser.publicMetadata?.jobTitle as string) ?? null,
+          country: (clerkUser.publicMetadata?.country as string) ?? null,
+        },
+      });
+    }
   } else if (
     dbUser.email !== primaryEmail ||
     dbUser.emailDomain !== domain ||

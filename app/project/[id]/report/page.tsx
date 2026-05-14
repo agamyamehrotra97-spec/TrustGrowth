@@ -16,6 +16,7 @@ import { DocumentUpload } from "@/components/report/document-upload";
 import { applyDocumentUploads } from "@/lib/aace-rules";
 import { PDFDownloadButton } from "@/components/report/pdf-download-button";
 import { SubscribeButton } from "@/components/subscribe-button";
+import { StripeCheckoutButton } from "@/components/stripe-checkout-button";
 
 type EditableKey =
   | "strategyRightToWin"
@@ -500,13 +501,14 @@ export default async function Page({ params }: { params: { id: string } }) {
             Want to start another project, or mature this one further?
           </h3>
           <p className="text-[15px] text-ink-2 max-w-[580px] mx-auto mb-6">
-            Standard subscription —{" "}
-            <strong>$200/month (₹16,600 + GST)</strong> · 2 reports/month
-            included · unlimited maturation, document upload, regenerations ·
-            UPI, cards, NetBanking · GST invoice.
+            {user.country === "India" ? (
+              <>Standard subscription — <strong>₹16,600/month + 18% GST (₹19,588 total)</strong> · unlimited maturation, document upload, regenerations · UPI, cards, NetBanking · GST invoice.</>
+            ) : (
+              <>Standard subscription — <strong>$250/month</strong> · unlimited maturation, document upload, regenerations · Visa, Mastercard, and more.</>
+            )}
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
-            <SubscribeButton />
+            {user.country === "India" ? <SubscribeButton /> : <StripeCheckoutButton />}
             <Button variant="ghost" asChild>
               <Link href="/dashboard">Done for now</Link>
             </Button>
